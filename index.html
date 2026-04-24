@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPRX — Cross-Contract Message Routing for TON</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Public+Sans:wght@400;600&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0A0A12;--surf:#14142A;--acc:#5C7AFF;--sec:#38BDF8;--txt:#fff;--dim:#8B93B8}
+body{background:var(--bg);color:var(--txt);font-family:'Public Sans',sans-serif;line-height:1.6}
+h1,h2,h3,.logo-text{font-family:'Archivo Black',sans-serif}
+a{color:inherit;text-decoration:none}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;border-bottom:2px solid #1e1e3a;position:sticky;top:0;background:var(--bg);z-index:99}
+.nav-logo{display:flex;align-items:center;gap:10px}.nav-logo svg{width:36px;height:36px}
+.logo-text{font-size:1.2rem;letter-spacing:4px;color:#fff}
+nav a{color:var(--dim);font-size:.85rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;transition:color .2s}
+nav a:hover{color:var(--acc)}
+.nav-links{display:flex;gap:28px}
+
+.btn{display:inline-block;padding:12px 28px;background:var(--acc);color:#fff;font-family:'Archivo Black',sans-serif;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;border:2px solid var(--acc);cursor:pointer;transition:background .2s,color .2s}
+.btn:hover{background:transparent;color:var(--acc)}
+.btn-outline{background:transparent;color:var(--sec);border-color:var(--sec)}.btn-outline:hover{background:var(--sec);color:#000}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:90vh;border-bottom:2px solid #1e1e3a}
+.hero-content{padding:80px 40px 80px 60px;display:flex;flex-direction:column;justify-content:center;border-right:2px solid #1e1e3a}
+.badge{display:inline-block;padding:6px 14px;border:2px solid var(--acc);color:var(--acc);font-size:.75rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:24px}
+.hero h1{font-size:clamp(2.4rem,4.5vw,4rem);line-height:1.05;margin-bottom:20px}
+.hero h1 span{color:var(--acc)}
+.hero p{color:var(--dim);font-size:1.05rem;max-width:480px;margin-bottom:32px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.hero-visual{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#1a1a35 0%,var(--bg) 70%);position:relative;overflow:hidden}
+.hero-visual svg{width:220px;height:220px;animation:floatUp 3s ease-in-out infinite alternate}
+@keyframes floatUp{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+.grid-lines{position:absolute;inset:0;background-image:linear-gradient(#1e1e3a 1px,transparent 1px),linear-gradient(90deg,#1e1e3a 1px,transparent 1px);background-size:40px 40px;opacity:.4}
+
+/* SCALE UP ANIMATION */
+.scale-in{animation:scaleUp .6s ease both}
+@keyframes scaleUp{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+
+section{padding:80px 60px;border-bottom:2px solid #1e1e3a}
+
+/* PROBLEM */
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.problem-left{padding-right:60px;border-right:2px solid #1e1e3a}
+.problem-right{padding-left:60px}
+.overline{font-size:.75rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--acc);margin-bottom:12px}
+h2{font-size:clamp(1.8rem,3vw,2.8rem);line-height:1.1;margin-bottom:20px}
+.problem-right p{color:var(--dim);margin-bottom:16px}
+.callout{background:var(--surf);border-left:4px solid var(--sec);padding:18px 20px;margin-top:24px;font-family:'Archivo Black',sans-serif;font-size:1rem;color:var(--sec)}
+
+/* HOW IT WORKS */
+.how-header{margin-bottom:48px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:2px solid #1e1e3a}
+.step{padding:32px 24px;border-right:2px solid #1e1e3a;position:relative}
+.step:last-child{border-right:none}
+.step-num{font-family:'Archivo Black',sans-serif;font-size:2.5rem;color:#1e1e3a;line-height:1;margin-bottom:12px}
+.step h3{font-size:.95rem;margin-bottom:8px;color:var(--txt)}
+.step p{color:var(--dim);font-size:.85rem}
+.tag{display:inline-block;background:#1e1e3a;color:var(--sec);font-size:.7rem;letter-spacing:1px;padding:3px 8px;margin-top:10px;font-weight:600}
+
+/* FEATURES */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid #1e1e3a}
+.feat{padding:32px;border-right:2px solid #1e1e3a;border-bottom:2px solid #1e1e3a}
+.feat:nth-child(3n){border-right:none}
+.feat:nth-child(4),.feat:nth-child(5),.feat:nth-child(6){border-bottom:none}
+.feat-icon{width:40px;height:40px;margin-bottom:16px;display:flex;align-items:center;justify-content:center}
+.feat h3{font-size:1rem;margin-bottom:8px}
+.feat p{color:var(--dim);font-size:.85rem}
+
+/* ROADMAP */
+.roadmap-header{margin-bottom:48px}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:2px solid #1e1e3a}
+.phase{padding:36px 28px;border-right:2px solid #1e1e3a}
+.phase:last-child{border-right:none}
+.phase-tag{display:inline-block;padding:4px 12px;border:2px solid #1e1e3a;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+.phase h3{font-size:1.1rem;margin-bottom:14px;color:var(--acc)}
+.phase ul{list-style:none;padding:0}
+.phase ul li{color:var(--dim);font-size:.82rem;padding:7px 0;border-bottom:1px solid #1e1e3a;padding-left:12px;position:relative}
+.phase ul li::before{content:"→";position:absolute;left:0;color:var(--acc);font-size:.75rem}
+
+/* TECH */
+.tech-section{background:var(--surf)}
+.tech-inner{display:grid;grid-template-columns:1fr 2fr;gap:60px;align-items:start}
+.tech-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.tech-tag{padding:8px 16px;border:2px solid #2a2a4a;font-size:.8rem;color:var(--dim);font-weight:600;letter-spacing:1px}
+.tech-tag:hover{border-color:var(--acc);color:var(--acc)}
+.code-block{background:#0A0A12;border:2px solid #1e1e3a;padding:24px;font-family:monospace;font-size:.82rem;color:var(--sec);line-height:1.8;overflow-x:auto}
+.code-comment{color:#3a3a6a}
+
+/* CTA */
+.cta-section{text-align:center;padding:100px 60px;background:radial-gradient(ellipse at center,#14142A 0%,var(--bg) 70%)}
+.cta-section h2{font-size:clamp(2rem,4vw,3.2rem);margin-bottom:16px}
+.cta-section p{color:var(--dim);max-width:500px;margin:0 auto 36px}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+
+footer{padding:32px 60px;border-top:2px solid #1e1e3a;display:flex;align-items:center;justify-content:space-between}
+.foot-logo{display:flex;align-items:center;gap:8px}.foot-logo svg{width:28px;height:28px}
+.foot-right{color:var(--dim);font-size:.8rem}
+
+@media(max-width:900px){
+.hero{grid-template-columns:1fr}.hero-visual{display:none}
+.hero-content{padding:60px 24px;border-right:none}
+.problem-grid,.tech-inner{grid-template-columns:1fr}.problem-left{border-right:none;padding-right:0;margin-bottom:40px}.problem-right{padding-left:0}
+.steps,.feat-grid,.timeline{grid-template-columns:1fr}
+.step,.feat,.phase{border-right:none}
+section{padding:60px 24px}
+nav{padding:16px 24px}.nav-links{display:none}
+footer{padding:24px;flex-direction:column;gap:12px;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0A0A12"/><stop offset="100%" stop-color="#0F0F1E"/></linearGradient><linearGradient id="b" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7B9AFF"/><stop offset="100%" stop-color="#A8BFFF"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E9FD8"/></linearGradient><linearGradient id="d" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3A55CC"/><stop offset="100%" stop-color="#1E2E7A"/></linearGradient><linearGradient id="e" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#6B8AEE"/><stop offset="100%" stop-color="#90A8FF"/></linearGradient><linearGradient id="f" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2EA8DC"/><stop offset="100%" stop-color="#1880B0"/></linearGradient><linearGradient id="g" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2E45AA"/><stop offset="100%" stop-color="#162060"/></linearGradient><linearGradient id="h" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#5570DD"/><stop offset="100%" stop-color="#7A90F0"/></linearGradient><linearGradient id="i" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2090C8"/><stop offset="100%" stop-color="#126090"/></linearGradient><linearGradient id="j" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#223590"/><stop offset="100%" stop-color="#0E1848"/></linearGradient></defs><rect width="512" height="512" rx="96" fill="url(#a)"/><polygon points="256,108 346,158 256,208 166,158" fill="url(#b)"/><polygon points="346,158 346,188 256,238 256,208" fill="url(#c)"/><polygon points="166,158 166,188 256,238 256,208" fill="url(#d)"/><polygon points="256,198 346,248 256,298 166,248" fill="url(#e)"/><polygon points="346,248 346,278 256,328 256,298" fill="url(#f)"/><polygon points="166,248 166,278 256,328 256,298" fill="url(#g)"/><polygon points="256,288 346,338 256,388 166,338" fill="url(#h)"/><polygon points="346,338 346,368 256,418 256,388" fill="url(#i)"/><polygon points="166,338 166,368 256,418 256,388" fill="url(#j)"/></svg>
+    <span class="logo-text">TPRX</span>
+  </div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#how">How It Works</a>
+    <a href="#features">Features</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#tech">Tech</a>
+  </div>
+  <a href="#" class="btn" style="padding:10px 20px;font-size:.75rem">Follow Our Journey</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="badge">In Development · TON Mainnet</div>
+    <h1>Typed. Versioned.<br><span>Auditable</span><br>by Default.</h1>
+    <p>TPRX brings schema-enforced message routing to TON's async actor model — 4-byte fingerprints, on-chain registry, structured bounce codes.</p>
+    <div class="hero-btns">
+      <a href="#" class="btn">Follow Our Journey</a>
+      <a href="#how" class="btn btn-outline">Watch Us Build</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="grid-lines"></div>
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ha" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0A0A12"/><stop offset="100%" stop-color="#0F0F1E"/></linearGradient><linearGradient id="hb" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7B9AFF"/><stop offset="100%" stop-color="#A8BFFF"/></linearGradient><linearGradient id="hc" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E9FD8"/></linearGradient><linearGradient id="hd" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3A55CC"/><stop offset="100%" stop-color="#1E2E7A"/></linearGradient><linearGradient id="he" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#6B8AEE"/><stop offset="100%" stop-color="#90A8FF"/></linearGradient><linearGradient id="hf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2EA8DC"/><stop offset="100%" stop-color="#1880B0"/></linearGradient><linearGradient id="hg" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2E45AA"/><stop offset="100%" stop-color="#162060"/></linearGradient><linearGradient id="hh" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#5570DD"/><stop offset="100%" stop-color="#7A90F0"/></linearGradient><linearGradient id="hi" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2090C8"/><stop offset="100%" stop-color="#126090"/></linearGradient><linearGradient id="hj" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#223590"/><stop offset="100%" stop-color="#0E1848"/></linearGradient><filter id="hglow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="18" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="hglow2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="28" result="blur"/><feMerge><feMergeNode in="blur"/></feMerge></filter></defs><rect width="512" height="512" rx="96" fill="url(#ha)"/><ellipse cx="256" cy="270" rx="110" ry="70" fill="#5C7AFF" opacity="0.18" filter="url(#hglow2)"/><polygon points="256,108 346,158 256,208 166,158" fill="url(#hb)" filter="url(#hglow)"/><polygon points="346,158 346,188 256,238 256,208" fill="url(#hc)"/><polygon points="166,158 166,188 256,238 256,208" fill="url(#hd)"/><polygon points="256,198 346,248 256,298 166,248" fill="url(#he)"/><polygon points="346,248 346,278 256,328 256,298" fill="url(#hf)"/><polygon points="166,248 166,278 256,328 256,298" fill="url(#hg)"/><polygon points="256,288 346,338 256,388 166,338" fill="url(#hh)"/><polygon points="346,338 346,368 256,418 256,388" fill="url(#hi)"/><polygon points="166,338 166,368 256,418 256,388" fill="url(#hj)"/><polyline points="256,108 346,158 256,208 166,158 256,108" fill="none" stroke="#A8BFFF" stroke-width="1.2" opacity="0.5"/><polyline points="310,172 322,178 310,184" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/><text x="256" y="458" font-family="Arial" font-weight="700" font-size="38" letter-spacing="10" fill="#FFFFFF" text-anchor="middle" opacity="0.95">TPRX</text></svg>
+  </div>
+</section>
+
+<section id="problem" style="padding:80px 60px">
+  <div class="problem-grid">
+    <div class="problem-left">
+      <div class="overline">The Problem</div>
+      <h2>TON's Actor Model Has No Message Contract</h2>
+      <div class="callout">"Silent failures in multi-contract deployments are the #1 cause of lost funds on TON."</div>
+    </div>
+    <div class="problem-right">
+      <p>TON's asynchronous actor model is powerful — but contracts communicate via raw internal messages with no enforced schema. A DEX aggregator calling a lending protocol has no guarantee the message structure hasn't silently drifted between deployments.</p>
+      <p>When schemas mismatch, TON's default behavior is a raw bounce with no diagnostic information. Developers spend hours tracing cell-level binary diffs in explorers, with no structured error to act on.</p>
+      <p>Schema upgrades compound the problem: there's no versioning, no backward-compatibility enforcement, no shared registry. Every integration is a handshake agreement documented in a Notion page that goes stale.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="padding:80px 60px 0">
+  <div class="how-header">
+    <div class="overline">How It Works</div>
+    <h2>From Schema Definition to Validated Message</h2>
+  </div>
+  <div class="steps">
+    <div class="step scale-in">
+      <div class="step-num">01</div>
+      <h3>Define Schema</h3>
+      <p>Author message types in TPRX's declarative DSL. The CLI compiles them to TL-B descriptors with a deterministic 4-byte fingerprint.</p>
+      <span class="tag">tprx init</span>
+    </div>
+    <div class="step scale-in" style="animation-delay:.1s">
+      <div class="step-num">02</div>
+      <h3>Publish to Registry</h3>
+      <p>Push versioned schemas to the shared on-chain registry contract on TON mainnet. Immutable state, deprecation flags, compatibility metadata.</p>
+      <span class="tag">tprx publish</span>
+    </div>
+    <div class="step scale-in" style="animation-delay:.2s">
+      <div class="step-num">03</div>
+      <h3>Inject Fingerprint</h3>
+      <p>The Tact library wraps every outgoing internal message with the 4-byte schema fingerprint — zero extra gas overhead beyond the cell prefix.</p>
+      <span class="tag">Tact Library</span>
+    </div>
+    <div class="step scale-in" style="animation-delay:.3s">
+      <div class="step-num">04</div>
+      <h3>Validate on Receipt</h3>
+      <p>Receiving contracts resolve the fingerprint against the registry before processing. Mismatches return structured bounce codes, not raw failures.</p>
+      <span class="tag">Bounce Decoder</span>
+    </div>
+  </div>
+</section>
+
+<section id="features" style="padding:80px 60px">
+  <div class="overline">Features</div>
+  <h2 style="margin-bottom:40px">What TPRX Enforces</h2>
+  <div class="feat-grid">
+    <div class="feat scale-in">
+      <div class="feat-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="4" y="4" width="24" height="24" stroke="#5C7AFF" stroke-width="2"/><path d="M10 16h12M10 11h8M10 21h6" stroke="#5C7AFF" stroke-width="1.5"/></svg></div>
+      <h3>On-Chain Schema Registry</h3>
+      <p style="color:var(--dim);font-size:.85rem">Immutable mainnet contract stores published schemas with version history, deprecation state, and backward-compatibility flags.</p>
+    </div>
+    <div class="feat scale-in" style="animation-delay:.1s">
+      <div class="feat-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="6" y="12" width="20" height="8" stroke="#38BDF8" stroke-width="2"/><path d="M6 16h4M22 16h4" stroke="#38BDF8" stroke-width="2"/><rect x="12" y="14" width="8" height="4" fill="#38BDF8" opacity=".3"/></svg></div>
+      <h3>4-Byte Fingerprint Injection</h3>
+      <p style="color:var(--dim);font-size:.85rem">Every outgoing message carries a deterministic schema hash derived from the TL-B descriptor. Negligible overhead, guaranteed identity.</p>
+    </div>
+    <div class="feat scale-in" style="animation-delay:.2s">
+      <div class="feat-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M8 24l4-8 4 5 4-10 4 13" stroke="#5C7AFF" stroke-width="2" stroke-linejoin="round"/></svg></div>
+      <h3>Structured Bounce Codes</h3>
+      <p style="color:var(--dim);font-size:.85rem">Schema mismatches return typed error codes instead of raw bounces — readable by developer tooling without cell-level parsing.</p>
+    </div>
+    <div class="feat scale-in" style="animation-delay:.05s">
+      <div class="feat-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" stroke="#38BDF8" stroke-width="2"/><path d="M16 10v6l4 4" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <h3>Versioned Schema Upgrades</h3>
+      <p style="color:var(--dim);font-size:.85rem">Publish v2 schemas without breaking v1 consumers. The registry enforces compatibility rules and flags breaking changes at lint time.</p>
+    </div>
+    <div class="feat scale-in" style="animation-delay:.15s">
+      <div class="feat-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M8 26V14l8-8 8 8v12" stroke="#5C7AFF" stroke-width="2" stroke-linejoin="round"/><rect x="13" y="20" width="6" height="6" stroke="#5C7AFF" stroke-width="1.5"/></svg></div>
+      <h3>CLI-Generated Tact Stubs</h3>
+      <p style="color:var(--dim);font-size:.85rem">Run <code style="color:var(--sec);font-size:.8rem">tprx generate</code> to produce typed Tact message stubs directly from any schema registered on-chain.</p>
+    </div>
+    <div class="feat scale-in" style="animation-delay:.25s">
+      <div class="feat-icon"><svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="4" y="8" width="10" height="16" stroke="#38BDF8" stroke-width="2"/><rect x="18" y="8" width="10" height="16" stroke="#38BDF8" stroke-width="2"/><path d="M14 16h4" stroke="#5C7AFF" stroke-width="2"/></svg></div>
+      <h3>TypeScript SDK</h3>
+      <p style="color:var(--dim);font-size:.85rem">Off-chain schema resolution, fingerprint verification, and registry queries via a ton-core wrapper — integrate in any TON dApp backend.</p>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap" style="padding:80px 60px">
+  <div class="roadmap-header">
+    <div class="overline">Roadmap</div>
+    <h2>Three Phases to Ecosystem Standard</h2>
+  </div>
+  <div class="timeline">
+    <div class="phase">
+      <span class="phase-tag">Phase 1 · Planned</span>
+      <h3>Core Infrastructure</h3>
+      <ul>
+        <li>TON mainnet registry contract with publish, version, deprecate</li>
+        <li>Tact library for fingerprint injection and validation</li>
+        <li>Structured bounce decoder for schema mismatch reports</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <span class="phase-tag">Phase 2 · Planned</span>
+      <h3>Developer Tooling</h3>
+      <ul>
+        <li>TPRX CLI: tprx init, tprx publish, tprx generate</li>
+        <li>TypeScript SDK wrapping ton-core for off-chain resolution</li>
+        <li>Compile-lint backward-compatibility enforcement</li>
+      </ul>
+    </div>
+    <div class="phase">
+      <span class="phase-tag">Phase 3 · Planned</span>
+      <h3>Ecosystem Adoption</h3>
+      <ul>
+        <li>Reference integrations for DEX aggregators and lending protocols</li>
+        <li>Schema explorer UI for browsing and diffing the registry</li>
+        <li>TON Foundation grant and co-marketing programs</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="tech" class="tech-section" style="padding:80px 60px">
+  <div class="tech-inner">
+    <div>
+      <div class="overline">Tech Stack</div>
+      <h2>Built on TON-Native Primitives</h2>
+      <p style="color:var(--dim);font-size:.9rem;margin-top:16px">TPRX uses no off-chain indexers for validation — fingerprint resolution happens entirely within TON's actor execution context.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Tact</span>
+        <span class="tech-tag">FunC</span>
+        <span class="tech-tag">TL-B</span>
+        <span class="tech-tag">ton-core</span>
+        <span class="tech-tag">TypeScript</span>
+        <span class="tech-tag">TonWeb</span>
+        <span class="tech-tag">TON Mainnet</span>
+      </div>
+    </div>
+    <div>
+      <div class="code-block">
+<span class="code-comment">// TPRX Tact library — outgoing message wrap</span>
+message SwapRequest {
+  schema_fp: Int as uint32;  <span class="code-comment">// 4-byte fingerprint</span>
+  tokenIn:   Address;
+  tokenOut:  Address;
+  amount:    Int as coins;
+}
+
+<span class="code-comment">// Registry validates before execution</span>
+fun validateFingerprint(fp: Int): Bool {
+  let schema = self.registry.get(fp);
+  require(schema != null, "SCHEMA_NOT_FOUND");
+  require(!schema!!.deprecated, "SCHEMA_DEPRECATED");
+  return true;
+}
+
+<span class="code-comment">// Bounce decoder output</span>
+{ error: "SCHEMA_MISMATCH", expected: "0x3fa2c1d0",
+  received: "0x3fa2c1d1", version_delta: 1 }</div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="overline" style="text-align:center">Building in Public</div>
+  <h2>Follow the Build, Shape the Standard</h2>
+  <p>We're designing TPRX in the open. Watch us deploy the registry contract, ship the Tact library, and build the tooling that TON developers actually need.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn">Follow Our Journey</a>
+    <a href="#" class="btn btn-outline">Watch Us Build</a>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">
+    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="fa" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#7B9AFF"/><stop offset="100%" stop-color="#A8BFFF"/></linearGradient><linearGradient id="fb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1E9FD8"/></linearGradient><linearGradient id="fc" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3A55CC"/><stop offset="100%" stop-color="#1E2E7A"/></linearGradient></defs><rect width="512" height="512" rx="96" fill="#0A0A12"/><polygon points="256,108 346,158 256,208 166,158" fill="url(#fa)"/><polygon points="346,158 346,188 256,238 256,208" fill="url(#fb)"/><polygon points="166,158 166,188 256,238 256,208" fill="url(#fc)"/></svg>
+    <span class="logo-text" style="font-size:1rem">TPRX</span>
+  </div>
+  <div class="foot-right">Cross-contract message routing for TON · Web3 Infrastructure · <strong style="color:var(--acc)">In Development</strong><br>© 2026 TPRX. Building on TON.</div>
+</footer>
+
+</body>
+</html>

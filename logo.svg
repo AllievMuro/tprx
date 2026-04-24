@@ -1,0 +1,102 @@
+<svg viewBox="0 0 512 512" width="512" height="512" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="tprx-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#0A0A12"/>
+    <stop offset="100%" stop-color="#0F0F1E"/>
+  </linearGradient>
+  <linearGradient id="tprx-top" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0%" stop-color="#7B9AFF"/>
+    <stop offset="100%" stop-color="#A8BFFF"/>
+  </linearGradient>
+  <linearGradient id="tprx-right" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#38BDF8"/>
+    <stop offset="100%" stop-color="#1E9FD8"/>
+  </linearGradient>
+  <linearGradient id="tprx-left" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#3A55CC"/>
+    <stop offset="100%" stop-color="#1E2E7A"/>
+  </linearGradient>
+  <linearGradient id="tprx-mid-top" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0%" stop-color="#6B8AEE"/>
+    <stop offset="100%" stop-color="#90A8FF"/>
+  </linearGradient>
+  <linearGradient id="tprx-mid-right" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2EA8DC"/>
+    <stop offset="100%" stop-color="#1880B0"/>
+  </linearGradient>
+  <linearGradient id="tprx-mid-left" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#2E45AA"/>
+    <stop offset="100%" stop-color="#162060"/>
+  </linearGradient>
+  <linearGradient id="tprx-bot-top" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0%" stop-color="#5570DD"/>
+    <stop offset="100%" stop-color="#7A90F0"/>
+  </linearGradient>
+  <linearGradient id="tprx-bot-right" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#2090C8"/>
+    <stop offset="100%" stop-color="#126090"/>
+  </linearGradient>
+  <linearGradient id="tprx-bot-left" x1="1" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#223590"/>
+    <stop offset="100%" stop-color="#0E1848"/>
+  </linearGradient>
+  <filter id="tprx-glow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="18" result="blur"/>
+    <feMerge>
+      <feMergeNode in="blur"/>
+      <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+  </filter>
+  <filter id="tprx-glow2" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="28" result="blur"/>
+    <feMerge>
+      <feMergeNode in="blur"/>
+    </feMerge>
+  </filter>
+</defs>
+
+<!-- Background -->
+<rect width="512" height="512" rx="96" fill="url(#tprx-bg)"/>
+
+<!-- Glow blob behind stack -->
+<ellipse cx="256" cy="270" rx="110" ry="70" fill="#5C7AFF" opacity="0.18" filter="url(#tprx-glow2)"/>
+<ellipse cx="256" cy="270" rx="70" ry="44" fill="#38BDF8" opacity="0.13" filter="url(#tprx-glow2)"/>
+
+<!-- ISOMETRIC STACKED LAYERS (3 slabs, top to bottom) -->
+
+<!-- TOP SLAB -->
+<!-- top face -->
+<polygon points="256,108 346,158 256,208 166,158" fill="url(#tprx-top)" filter="url(#tprx-glow)"/>
+<!-- right face -->
+<polygon points="346,158 346,188 256,238 256,208" fill="url(#tprx-right)"/>
+<!-- left face -->
+<polygon points="166,158 166,188 256,238 256,208" fill="url(#tprx-left)"/>
+
+<!-- MIDDLE SLAB -->
+<!-- top face -->
+<polygon points="256,198 346,248 256,298 166,248" fill="url(#tprx-mid-top)"/>
+<!-- right face -->
+<polygon points="346,248 346,278 256,328 256,298" fill="url(#tprx-mid-right)"/>
+<!-- left face -->
+<polygon points="166,248 166,278 256,328 256,298" fill="url(#tprx-mid-left)"/>
+
+<!-- BOTTOM SLAB -->
+<!-- top face -->
+<polygon points="256,288 346,338 256,388 166,338" fill="url(#tprx-bot-top)"/>
+<!-- right face -->
+<polygon points="346,338 346,368 256,418 256,388" fill="url(#tprx-bot-right)"/>
+<!-- left face -->
+<polygon points="166,338 166,368 256,418 256,388" fill="url(#tprx-bot-left)"/>
+
+<!-- Edge highlight lines for crispness -->
+<polyline points="256,108 346,158 256,208 166,158 256,108" fill="none" stroke="#A8BFFF" stroke-width="1.2" opacity="0.5"/>
+<line x1="256" y1="208" x2="256" y2="238" stroke="#A8BFFF" stroke-width="0.8" opacity="0.3"/>
+<polyline points="256,198 346,248 256,298 166,248 256,198" fill="none" stroke="#7B9AFF" stroke-width="1" opacity="0.35"/>
+<polyline points="256,288 346,338 256,388 166,338 256,288" fill="none" stroke="#5C7AFF" stroke-width="0.8" opacity="0.3"/>
+
+<!-- Arrow / routing hint: small directional marks on right face of top slab -->
+<polyline points="310,172 322,178 310,184" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+
+<!-- TPRX wordmark -->
+<text x="256" y="458" font-family="'Arial',sans-serif" font-weight="700" font-size="38" letter-spacing="10" fill="#FFFFFF" text-anchor="middle" opacity="0.95">TPRX</text>
+</svg>
